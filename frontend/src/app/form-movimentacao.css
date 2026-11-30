@@ -1,0 +1,17 @@
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 17px; }
+.campo { display: grid; gap: 7px; min-width: 0; }
+.campo > span { font-size: 13px; font-weight: 850; }
+.campo input, .campo select {
+  width: 100%; min-width: 0; height: 43px; padding: 0 11px; border: 1px solid var(--linha-forte);
+  border-radius: 9px; background: white; color: var(--texto); font: inherit; font-size: 13px;
+}
+.campo input::placeholder { color: #737f78; }
+.campo small { color: var(--vermelho); font-weight: 700; font-size: 11px; }
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.seletor-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #f0f3f0; padding: 4px; border-radius: 10px; }
+.seletor-tipo button {
+  border: 0; background: transparent; color: var(--suave); border-radius: 7px;
+  min-height: 37px; font-size: 13px; font-weight: 800;
+}
+.seletor-tipo .ativo { background: white; color: var(--verde); box-shadow: 0 1px 3px #163e2320; }
+.seletor-tipo i { margin-right: 3px; }

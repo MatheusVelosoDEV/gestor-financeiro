@@ -1,0 +1,33 @@
+<section class="painel painel-grafico" id="categorias" aria-labelledby="titulo-grafico">
+  <header class="cabecalho-grafico">
+    <div>
+      <h2 id="titulo-grafico">Despesas por categoria</h2>
+      <p>Distribuição dos gastos no período</p>
+    </div>
+    <span class="icone-painel"><i class="ph ph-chart-pie-slice" aria-hidden="true"></i></span>
+  </header>
+
+  <div class="area-grafico">
+    <div class="grafico" [style.background]="gradiente()" aria-hidden="true">
+      <div class="grafico-centro">
+        <span>Total em despesas</span>
+        <strong>{{ moeda(total()) }}</strong>
+      </div>
+    </div>
+  </div>
+
+  @if (fatias().length) {
+    <ul class="legenda" aria-label="Valores e percentuais por categoria">
+      @for (fatia of fatias(); track fatia.id) {
+        <li>
+          <span class="ponto" [style.background]="fatia.cor" aria-hidden="true"></span>
+          <span class="nome">{{ fatia.nome }}</span>
+          <span class="percentual">{{ percentual(fatia.valor) }}</span>
+          <strong>{{ moeda(fatia.valor) }}</strong>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="grafico-vazio">Nenhuma despesa neste período.</p>
+  }
+</section>

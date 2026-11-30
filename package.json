@@ -1,0 +1,14 @@
+{
+  "name": "gestor-financeiro-pessoal",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["backend", "frontend"],
+  "engines": { "node": "^22.22.3 || ^24.15.0 || ^26.0.0" },
+  "scripts": {
+    "build": "npm run build --workspace frontend",
+    "start": "npm run start --workspace backend",
+    "dev:api": "npm run dev --workspace backend",
+    "dev:web": "npm run start --workspace frontend",
+    "demo": "npm run demo --workspace backend"
+  }
+}

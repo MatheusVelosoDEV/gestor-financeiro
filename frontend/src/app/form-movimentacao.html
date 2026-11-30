@@ -1,0 +1,76 @@
+<form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+  <header class="cabecalho-modal">
+    <div>
+      <h2 id="titulo-formulario">{{ item() ? 'Editar movimentação' : 'Nova movimentação' }}</h2>
+      <p>{{ item() ? 'Atualize os dados do lançamento.' : 'Registre uma receita ou despesa.' }}</p>
+    </div>
+    <button type="button" class="botao-icone" aria-label="Fechar formulário" (click)="cancelar.emit()" [disabled]="salvando()">
+      <i class="ph ph-x" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <fieldset [disabled]="salvando()">
+    <legend class="sr-only">Dados da movimentação</legend>
+    <div class="campo">
+      <span id="rotulo-tipo">Tipo</span>
+      <div class="seletor-tipo" role="group" aria-labelledby="rotulo-tipo">
+        <button type="button" [class.ativo]="tipo() === 'receita'" [attr.aria-pressed]="tipo() === 'receita'" (click)="mudarTipo('receita')">
+          <i class="ph ph-arrow-down-left" aria-hidden="true"></i> Receita
+        </button>
+        <button type="button" [class.ativo]="tipo() === 'despesa'" [attr.aria-pressed]="tipo() === 'despesa'" (click)="mudarTipo('despesa')">
+          <i class="ph ph-arrow-up-right" aria-hidden="true"></i> Despesa
+        </button>
+      </div>
+    </div>
+
+    <label class="campo">
+      <span>Descrição</span>
+      <input type="text" formControlName="descricao" placeholder="Ex. compras do mês" maxlength="100" autofocus>
+      @if (tentouEnviar() && !form.controls.descricao.value.trim()) {
+        <small>Informe uma descrição.</small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>Categoria</span>
+      <select formControlName="categoria">
+        <option value="" disabled>Selecione uma categoria</option>
+        @for (categoria of categoriasDoTipo(); track categoria.id) {
+          <option [value]="categoria.id">{{ categoria.nome }}</option>
+        }
+      </select>
+      @if (tentouEnviar() && form.controls.categoria.invalid) {
+        <small>Escolha uma categoria.</small>
+      }
+    </label>
+
+    <div class="duas-colunas">
+      <label class="campo">
+        <span>Valor (R$)</span>
+        <input type="text" inputmode="decimal" formControlName="valor" placeholder="0,00" maxlength="16">
+        @if (valorInvalido()) {
+          <small>Informe um valor positivo com até duas casas decimais.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>Data</span>
+        <input type="date" formControlName="data" min="1000-01-01" max="9999-12-31">
+        @if (tentouEnviar() && form.controls.data.invalid) {
+          <small>Informe uma data válida.</small>
+        }
+      </label>
+    </div>
+  </fieldset>
+
+  @if (erro()) {
+    <p class="erro-modal" role="alert">{{ erro() }}</p>
+  }
+
+  <footer class="rodape-modal">
+    <button type="button" class="botao botao-secundario" (click)="cancelar.emit()" [disabled]="salvando()">Cancelar</button>
+    <button type="submit" class="botao botao-principal" [disabled]="salvando()">
+      {{ salvando() ? 'Salvando…' : (item() ? 'Salvar alterações' : 'Adicionar movimentação') }}
+    </button>
+  </footer>
+</form>

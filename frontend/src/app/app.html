@@ -1,0 +1,229 @@
+<a class="atalho" href="#visao-geral">Ir para o conteúdo</a>
+<div class="estrutura">
+  <aside class="lateral">
+    <a class="marca" href="#visao-geral" (click)="secao.set('visao-geral')">
+      <span class="marca-icone"><i class="ph ph-chart-line-up" aria-hidden="true"></i></span>
+      <span class="marca-texto"><strong>Conta Clara</strong><small>Finanças pessoais</small></span>
+    </a>
+
+    <nav class="navegacao" aria-label="Seções do painel">
+      <a href="#visao-geral" [class.ativo]="secao() === 'visao-geral'" [attr.aria-current]="secao() === 'visao-geral' ? 'location' : null" (click)="secao.set('visao-geral')">
+        <i class="ph ph-squares-four" aria-hidden="true"></i><span>Visão geral</span>
+      </a>
+      <a href="#movimentacoes" [class.ativo]="secao() === 'movimentacoes'" [attr.aria-current]="secao() === 'movimentacoes' ? 'location' : null" (click)="secao.set('movimentacoes')">
+        <i class="ph ph-arrows-left-right" aria-hidden="true"></i><span>Movimentações</span>
+      </a>
+      <a href="#categorias" [class.ativo]="secao() === 'categorias'" [attr.aria-current]="secao() === 'categorias' ? 'location' : null" (click)="secao.set('categorias')">
+        <i class="ph ph-chart-pie-slice" aria-hidden="true"></i><span>Categorias</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main id="visao-geral" class="conteudo">
+    <header class="topo">
+      <div>
+        <h1>Visão geral</h1>
+        <p>Acompanhe suas receitas, despesas e saldo.</p>
+      </div>
+      <div class="controles-topo">
+        <label class="seletor seletor-periodo">
+          <i class="ph ph-calendar-blank" aria-hidden="true"></i>
+          <select aria-label="Período" [ngModel]="periodo()" (ngModelChange)="periodo.set($event)">
+            @for (mes of meses(); track mes) {
+              <option [value]="mes">{{ nomeDoMes(mes) }}</option>
+            }
+            <option value="">Todas as datas</option>
+          </select>
+          <i class="ph ph-caret-down seta" aria-hidden="true"></i>
+        </label>
+        <button type="button" class="botao botao-principal" (click)="abrirFormulario()" [disabled]="!dadosDisponiveis()">
+          <i class="ph ph-plus" aria-hidden="true"></i> Nova movimentação
+        </button>
+      </div>
+    </header>
+
+    @if (erroCarregamento()) {
+      <div class="aviso" role="alert">
+        <i class="ph ph-warning-circle" aria-hidden="true"></i>
+        <span>{{ erroCarregamento() }}</span>
+        <button type="button" class="botao botao-secundario" (click)="carregar()">Tentar novamente</button>
+      </div>
+    }
+
+    <section class="resumo" aria-label="Resumo do período">
+      <article class="cartao-resumo cartao-saldo">
+        <div class="cartao-cabecalho">
+          <h2>Saldo do período</h2>
+          <span class="icone-resumo"><i class="ph ph-wallet" aria-hidden="true"></i></span>
+        </div>
+        <strong class="numero">{{ dadosDisponiveis() ? moeda(totais().saldo) : '—' }}</strong>
+        <span class="detalhe">Receitas menos despesas</span>
+      </article>
+      <article class="cartao-resumo">
+        <div class="cartao-cabecalho">
+          <h2>Receitas</h2>
+          <span class="icone-resumo icone-receita"><i class="ph ph-arrow-down-left" aria-hidden="true"></i></span>
+        </div>
+        <strong class="numero">{{ dadosDisponiveis() ? moeda(totais().receitas) : '—' }}</strong>
+        <span class="detalhe">{{ dadosDisponiveis() ? totais().entradas : '—' }} {{ totais().entradas === 1 ? 'entrada' : 'entradas' }}</span>
+      </article>
+      <article class="cartao-resumo">
+        <div class="cartao-cabecalho">
+          <h2>Despesas</h2>
+          <span class="icone-resumo icone-despesa"><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
+        </div>
+        <strong class="numero">{{ dadosDisponiveis() ? moeda(totais().despesas) : '—' }}</strong>
+        <span class="detalhe">{{ dadosDisponiveis() ? totais().saidas : '—' }} {{ totais().saidas === 1 ? 'saída' : 'saídas' }}</span>
+      </article>
+    </section>
+
+    <div class="grade-paineis">
+      <section class="painel painel-lista" id="movimentacoes" aria-labelledby="titulo-lista" [attr.aria-busy]="carregando()">
+        <header class="cabecalho-lista">
+          <h2 id="titulo-lista">Movimentações</h2>
+          <div class="filtros">
+            <div class="filtro-tipos" role="group" aria-label="Filtrar por tipo">
+              <button type="button" [class.ativo]="!filtroTipo()" [attr.aria-pressed]="!filtroTipo()" (click)="selecionarTipo('')">Todas</button>
+              <button type="button" [class.ativo]="filtroTipo() === 'receita'" [attr.aria-pressed]="filtroTipo() === 'receita'" (click)="selecionarTipo('receita')">Receitas</button>
+              <button type="button" [class.ativo]="filtroTipo() === 'despesa'" [attr.aria-pressed]="filtroTipo() === 'despesa'" (click)="selecionarTipo('despesa')">Despesas</button>
+            </div>
+            <label class="seletor seletor-categoria">
+              <i class="ph ph-funnel-simple" aria-hidden="true"></i>
+              <select aria-label="Filtrar por categoria" [ngModel]="filtroCategoria()" (ngModelChange)="filtroCategoria.set($event)">
+                <option value="">Categorias</option>
+                @for (categoria of categoriasDoFiltro(); track categoria.id) {
+                  <option [value]="categoria.id">{{ categoria.nome }}</option>
+                }
+              </select>
+              <i class="ph ph-caret-down seta" aria-hidden="true"></i>
+            </label>
+          </div>
+        </header>
+
+        @if (itensVisiveis().length) {
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Descrição</th>
+                <th scope="col" class="coluna-categoria">Categoria</th>
+                <th scope="col" class="coluna-data" aria-sort="descending">Data</th>
+                <th scope="col" class="alinhar-valor">Valor</th>
+                <th scope="col"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of itensVisiveis(); track item.id) {
+                @let categoria = categoriasPorId().get(item.categoria);
+                <tr>
+                  <td>
+                    <div class="linha-descricao">
+                      <span class="icone-categoria" [style.background]="categoria?.fundo" [style.color]="categoria?.cor">
+                        <i [class]="'ph ph-' + (categoria?.icone ?? 'tag')" aria-hidden="true"></i>
+                      </span>
+                      <div class="dados-descricao">
+                        <strong>{{ item.descricao }}</strong>
+                        <small class="dados-mobile">{{ categoria?.nome ?? item.categoria }} · {{ dataCurta(item.data) }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="coluna-categoria">
+                    <span class="categoria" [style.background]="categoria?.fundo" [style.color]="categoria?.cor">
+                      {{ categoria?.nome ?? item.categoria }}
+                    </span>
+                  </td>
+                  <td class="coluna-data data">{{ dataCurta(item.data) }}</td>
+                  <td class="alinhar-valor valor" [class.valor-receita]="item.tipo === 'receita'">
+                    {{ item.tipo === 'receita' ? '+' : '−' }}{{ moeda(item.valorCentavos) }}
+                  </td>
+                  <td>
+                    <div class="acoes">
+                      <button type="button" class="botao-icone" title="Editar" [attr.aria-label]="'Editar ' + item.descricao" (click)="abrirFormulario(item)">
+                        <i class="ph ph-pencil-simple" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="botao-icone acao-excluir" title="Excluir" [attr.aria-label]="'Excluir ' + item.descricao" (click)="abrirExclusao(item)">
+                        <i class="ph ph-trash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <footer class="rodape-lista">
+            {{ itensVisiveis().length }} de {{ itensDoPeriodo().length }}
+            {{ itensDoPeriodo().length === 1 ? 'movimentação no período' : 'movimentações no período' }}
+          </footer>
+        } @else {
+          <div class="estado-lista">
+            @if (carregando()) {
+              <p role="status">Carregando movimentações…</p>
+            } @else if (dadosDisponiveis()) {
+              <span class="icone-painel"><i class="ph ph-list-dashes" aria-hidden="true"></i></span>
+              @if (itensDoPeriodo().length) {
+                <strong>Nenhum resultado para estes filtros.</strong>
+                <button type="button" class="botao botao-secundario" (click)="limparFiltros()">Limpar filtros</button>
+              } @else {
+                <strong>Nenhuma movimentação neste período.</strong>
+                <button type="button" class="botao botao-secundario" (click)="abrirFormulario()">
+                  <i class="ph ph-plus" aria-hidden="true"></i> Registrar movimentação
+                </button>
+              }
+            } @else {
+              <p>Movimentações indisponíveis.</p>
+            }
+          </div>
+        }
+      </section>
+
+      @if (dadosDisponiveis()) {
+        <app-grafico-despesas [itens]="itensDoPeriodo()" [categorias]="categorias()" />
+      } @else {
+        <section class="painel grafico-carregamento" id="categorias" aria-labelledby="titulo-grafico-estado">
+          <h2 id="titulo-grafico-estado">Despesas por categoria</h2>
+          <p>{{ carregando() ? 'Carregando despesas…' : 'Despesas indisponíveis.' }}</p>
+        </section>
+      }
+    </div>
+  </main>
+</div>
+
+<dialog #dialogoFormulario aria-labelledby="titulo-formulario" (close)="formulario.set(null)" (cancel)="prevenirFechamento($event)">
+  @if (formulario(); as dados) {
+    <app-form-movimentacao [item]="dados.item" [categorias]="categorias()" [salvando]="salvando()" [erro]="erroModal()"
+      (enviar)="salvar($event)" (cancelar)="dialogoFormulario.close()" />
+  }
+</dialog>
+
+<dialog #dialogoExclusao aria-labelledby="titulo-exclusao" (close)="itemParaExcluir.set(null)" (cancel)="prevenirFechamento($event)">
+  @if (itemParaExcluir(); as item) {
+    <header class="cabecalho-modal">
+      <div>
+        <h2 id="titulo-exclusao">Excluir movimentação?</h2>
+        <p>O lançamento “{{ item.descricao }}” será removido do saldo e do histórico.</p>
+      </div>
+      <button type="button" class="botao-icone" aria-label="Fechar confirmação" (click)="dialogoExclusao.close()" [disabled]="salvando()">
+        <i class="ph ph-x" aria-hidden="true"></i>
+      </button>
+    </header>
+    @if (erroModal()) {
+      <p class="erro-modal" role="alert">{{ erroModal() }}</p>
+    }
+    <footer class="rodape-modal">
+      <button type="button" class="botao botao-secundario" (click)="dialogoExclusao.close()" [disabled]="salvando()" autofocus>Cancelar</button>
+      <button type="button" class="botao botao-perigo" (click)="excluir()" [disabled]="salvando()">
+        {{ salvando() ? 'Excluindo…' : 'Excluir movimentação' }}
+      </button>
+    </footer>
+  }
+</dialog>
+
+<div class="regiao-mensagem" aria-live="polite">
+  @if (mensagem()) {
+    <div class="mensagem">
+      <i class="ph ph-check-circle" aria-hidden="true"></i> {{ mensagem() }}
+      <button type="button" class="botao-icone" aria-label="Fechar mensagem" (click)="mensagem.set('')">
+        <i class="ph ph-x" aria-hidden="true"></i>
+      </button>
+    </div>
+  }
+</div>

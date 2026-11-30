@@ -1,0 +1,21 @@
+:host { display: block; min-width: 0; }
+
+.painel-grafico { padding: 22px; }
+.cabecalho-grafico { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+h2 { margin: 0 0 5px; }
+p { margin: 0; color: var(--suave); font-size: 12px; font-weight: 650; }
+.area-grafico { display: grid; place-items: center; padding: 28px 0 24px; }
+.grafico { width: min(100%, 169px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.grafico-centro {
+  width: 76%; height: 76%; border-radius: 50%; background: white; display: flex;
+  flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center;
+}
+.grafico-centro span { color: var(--suave); font-size: 10px; font-weight: 750; }
+.grafico-centro strong { color: var(--texto); font-size: 15px; font-weight: 850; letter-spacing: -.45px; }
+.legenda { list-style: none; margin: 0; padding: 5px 0 0; border-top: 1px solid var(--linha); }
+.legenda li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 35px; font-size: 11px; }
+.ponto { width: 8px; height: 8px; border-radius: 50%; }
+.nome { color: var(--texto); font-weight: 750; overflow-wrap: anywhere; }
+.percentual { color: var(--suave); font-weight: 650; }
+.legenda strong { min-width: 70px; text-align: right; font-weight: 850; }
+.grafico-vazio { text-align: center; padding: 6px 0 8px; }
